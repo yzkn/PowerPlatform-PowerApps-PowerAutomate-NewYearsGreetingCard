@@ -1,0 +1,264 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_commondataserviceforapps": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "ya_sharedcommondataserviceforapps_2f56e"
+        },
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        }
+      },
+      "triggers": {
+        "manual": {
+          "type": "Request",
+          "kind": "Button",
+          "inputs": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "number": {
+                  "title": "作成する年",
+                  "type": "number",
+                  "x-ms-dynamically-added": true,
+                  "description": "省略すると、来年の分を作成",
+                  "x-ms-content-hint": "NUMBER"
+                }
+              },
+              "required": []
+            }
+          }
+        }
+      },
+      "actions": {
+        "作成する年": {
+          "runAfter": {},
+          "type": "Compose",
+          "inputs": "@coalesce(triggerBody()?['number'], add(int(formatDateTime(convertTimeZone(utcNow(), 'UTC', 'Tokyo Standard Time'), 'yyyy')), 1))"
+        },
+        "年を確かめる": {
+          "runAfter": {
+            "作成する年": [
+              "Succeeded"
+            ]
+          },
+          "type": "If",
+          "expression": {
+            "or": [
+              {
+                "less": [
+                  "@outputs('作成する年')",
+                  2002
+                ]
+              },
+              {
+                "greater": [
+                  "@outputs('作成する年')",
+                  3000
+                ]
+              }
+            ]
+          },
+          "actions": {
+            "年の範囲外で終了する": {
+              "runAfter": {},
+              "type": "Terminate",
+              "inputs": {
+                "runStatus": "Failed",
+                "runError": {
+                  "message": "作成する年は、2002 から 3000 までの整数で入力してください。"
+                }
+              }
+            }
+          },
+          "else": {
+            "actions": {}
+          }
+        },
+        "前年の行": {
+          "runAfter": {
+            "年を確かめる": [
+              "Succeeded"
+            ]
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "ListRecords",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "entityName": "ya_cardmanagements",
+              "$select": "_ya_destination_value,_ya_sender_value",
+              "$filter": "ya_year eq @{sub(outputs('作成する年'), 1)} and statecode eq 0 and _ya_destination_value ne null and ya_Destination/statecode eq 0 and (ya_Destination/ya_donotsend eq false or ya_Destination/ya_donotsend eq null)"
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        },
+        "作成済みの行": {
+          "runAfter": {
+            "前年の行": [
+              "Succeeded"
+            ]
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "ListRecords",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "entityName": "ya_cardmanagements",
+              "$select": "_ya_destination_value,_ya_sender_value",
+              "$filter": "ya_year eq @{outputs('作成する年')}"
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        },
+        "前年の組み合わせ": {
+          "runAfter": {
+            "作成済みの行": [
+              "Succeeded"
+            ]
+          },
+          "type": "Select",
+          "inputs": {
+            "from": "@outputs('前年の行')?['body/value']",
+            "select": {
+              "d": "@item()?['_ya_destination_value']",
+              "s": "@coalesce(item()?['_ya_sender_value'], '')"
+            }
+          }
+        },
+        "作成済みの組み合わせ": {
+          "runAfter": {
+            "前年の組み合わせ": [
+              "Succeeded"
+            ]
+          },
+          "type": "Select",
+          "inputs": {
+            "from": "@outputs('作成済みの行')?['body/value']",
+            "select": {
+              "d": "@item()?['_ya_destination_value']",
+              "s": "@coalesce(item()?['_ya_sender_value'], '')"
+            }
+          }
+        },
+        "作成する組み合わせ": {
+          "runAfter": {
+            "作成済みの組み合わせ": [
+              "Succeeded"
+            ]
+          },
+          "type": "Query",
+          "inputs": {
+            "from": "@union(body('前年の組み合わせ'), body('前年の組み合わせ'))",
+            "where": "@not(contains(body('作成済みの組み合わせ'), item()))"
+          }
+        },
+        "組み合わせごとに": {
+          "runAfter": {
+            "作成する組み合わせ": [
+              "Succeeded"
+            ]
+          },
+          "type": "Foreach",
+          "foreach": "@body('作成する組み合わせ')",
+          "runtimeConfiguration": {
+            "concurrency": {
+              "repetitions": 1
+            }
+          },
+          "actions": {
+            "差出人があるとき": {
+              "runAfter": {},
+              "type": "If",
+              "expression": {
+                "not": {
+                  "equals": [
+                    "@items('組み合わせごとに')?['s']",
+                    ""
+                  ]
+                }
+              },
+              "actions": {
+                "年賀状の行を追加する": {
+                  "runAfter": {},
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_commondataserviceforapps",
+                      "operationId": "CreateRecord",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                    },
+                    "parameters": {
+                      "entityName": "ya_cardmanagements",
+                      "item/ya_year": "@outputs('作成する年')",
+                      "item/ya_Destination@odata.bind": "ya_destinations(@{items('組み合わせごとに')?['d']})",
+                      "item/ya_Sender@odata.bind": "ya_senders(@{items('組み合わせごとに')?['s']})"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  }
+                }
+              },
+              "else": {
+                "actions": {
+                  "差出人のない行を追加する": {
+                    "runAfter": {},
+                    "type": "OpenApiConnection",
+                    "inputs": {
+                      "host": {
+                        "connectionName": "shared_commondataserviceforapps",
+                        "operationId": "CreateRecord",
+                        "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                      },
+                      "parameters": {
+                        "entityName": "ya_cardmanagements",
+                        "item/ya_year": "@outputs('作成する年')",
+                        "item/ya_Destination@odata.bind": "ya_destinations(@{items('組み合わせごとに')?['d']})"
+                      },
+                      "authentication": "@parameters('$authentication')"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "結果": {
+          "runAfter": {
+            "組み合わせごとに": [
+              "Succeeded"
+            ]
+          },
+          "type": "Compose",
+          "inputs": {
+            "作成する年": "@outputs('作成する年')",
+            "前年の件数": "@length(body('前年の組み合わせ'))",
+            "作成した件数": "@length(body('作成する組み合わせ'))"
+          }
+        }
+      }
+    },
+    "templateName": null
+  },
+  "schemaVersion": "1.0.0.0"
+}
