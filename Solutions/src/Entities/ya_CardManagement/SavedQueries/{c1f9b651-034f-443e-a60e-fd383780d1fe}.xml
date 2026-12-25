@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<savedqueries xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <savedquery>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>0</CanBeDeleted>
+    <isquickfindquery>0</isquickfindquery>
+    <isprivate>0</isprivate>
+    <isdefault>1</isdefault>
+    <savedqueryid>{c1f9b651-034f-443e-a60e-fd383780d1fe}</savedqueryid>
+    <layoutxml>
+      <grid name="resultset" jump="ya_id" select="1" icon="1" preview="1">
+        <row name="result" id="ya_cardmanagementid">
+          <cell name="ya_id" width="140" />
+          <cell name="ya_year" width="100" />
+          <cell name="ya_destination" width="200" />
+          <cell name="ya_sender" width="200" />
+          <cell name="ya_sent" width="100" />
+          <cell name="ya_received" width="100" />
+          <cell name="ya_mourning" width="100" />
+          <cell name="ya_message" width="100" />
+        </row>
+      </grid>
+    </layoutxml>
+    <querytype>0</querytype>
+    <fetchxml>
+      <fetch version="1.0" mapping="logical">
+        <entity name="ya_cardmanagement">
+          <attribute name="ya_mourning" />
+          <attribute name="ya_cardmanagementid" />
+          <attribute name="ya_id" />
+          <order attribute="ya_year" descending="true" />
+          <filter type="and">
+            <condition attribute="statecode" operator="eq" value="0" />
+          </filter>
+          <attribute name="ya_year" />
+          <attribute name="ya_destination" />
+          <attribute name="ya_sender" />
+          <attribute name="ya_message" />
+          <attribute name="ya_sent" />
+          <attribute name="ya_received" />
+        </entity>
+      </fetch>
+    </fetchxml>
+    <IntroducedVersion>1.0</IntroducedVersion>
+    <LocalizedNames>
+      <LocalizedName description="アクティブな年賀状管理" languagecode="1041" />
+    </LocalizedNames>
+  </savedquery>
+</savedqueries>

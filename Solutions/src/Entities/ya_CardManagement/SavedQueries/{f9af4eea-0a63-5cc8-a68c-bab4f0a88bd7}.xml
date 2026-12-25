@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<savedqueries xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <savedquery>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>1</CanBeDeleted>
+    <isquickfindquery>0</isquickfindquery>
+    <isprivate>0</isprivate>
+    <isdefault>0</isdefault>
+    <savedqueryid>{f9af4eea-0a63-5cc8-a68c-bab4f0a88bd7}</savedqueryid>
+    <layoutxml><grid name="resultset" jump="ya_id" select="1" icon="1" preview="1"><row name="result" id="ya_cardmanagementid">
+      <cell name="ya_id" width="140" /><cell name="ya_year" width="100" /><cell name="ya_destination" width="200" /><cell name="ya_sender" width="200" /><cell name="ya_sent" width="100" /><cell name="ya_received" width="100" /><cell name="ya_message" width="300" />
+    </row></grid></layoutxml>
+    <querytype>0</querytype>
+    <fetchxml><fetch version="1.0" mapping="logical"><entity name="ya_cardmanagement">
+      <attribute name="ya_cardmanagementid" /><attribute name="ya_id" /><attribute name="ya_year" /><attribute name="ya_destination" /><attribute name="ya_sender" /><attribute name="ya_sent" /><attribute name="ya_received" /><attribute name="ya_message" />
+      <filter type="and"><condition attribute="statecode" operator="eq" value="0" /><condition attribute="ya_received" operator="eq" value="1" /><filter type="or"><condition attribute="ya_sent" operator="eq" value="0" /><condition attribute="ya_sent" operator="null" /></filter><filter type="or"><condition attribute="ya_mourning" operator="eq" value="0" /><condition attribute="ya_mourning" operator="null" /></filter></filter>
+      <order attribute="ya_year" descending="true" />
+    </entity></fetch></fetchxml>
+    <IntroducedVersion>1.1.0.0</IntroducedVersion>
+    <LocalizedNames><LocalizedName description="受領済みで未送付" languagecode="1041" /></LocalizedNames>
+  </savedquery>
+</savedqueries>

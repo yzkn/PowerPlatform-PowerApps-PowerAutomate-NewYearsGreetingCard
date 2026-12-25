@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<savedqueries xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <savedquery>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>0</CanBeDeleted>
+    <isquickfindquery>0</isquickfindquery>
+    <isprivate>0</isprivate>
+    <isdefault>1</isdefault>
+    <savedqueryid>{7f57f1a7-f7a5-449f-b1a9-70d84091f4d9}</savedqueryid>
+    <layoutxml>
+      <grid name="resultset" jump="ya_fullname" select="1" icon="1" preview="1">
+        <row name="result" id="ya_destinationid">
+          <cell name="ya_fullname" width="300" />
+          <cell name="ya_honorifictitle" width="100" />
+          <cell name="ya_postalcode" width="100" />
+          <cell name="ya_address1" width="100" />
+          <cell name="ya_address2" width="100" />
+          <cell name="ya_address3" width="100" />
+          <cell name="ya_donotsend" width="100" />
+          <cell name="ya_multiplepeople" width="100" />
+          <cell name="ya_multiplepeoplehonorifictitle" width="100" />
+        </row>
+      </grid>
+    </layoutxml>
+    <querytype>0</querytype>
+    <fetchxml>
+      <fetch version="1.0" mapping="logical">
+        <entity name="ya_destination">
+          <attribute name="ya_donotsend" />
+          <attribute name="ya_destinationid" />
+          <attribute name="ya_fullname" />
+          <order attribute="ya_fullname" descending="false" />
+          <filter type="and">
+            <condition attribute="statecode" operator="eq" value="0" />
+          </filter>
+          <attribute name="ya_honorifictitle" />
+          <attribute name="ya_postalcode" />
+          <attribute name="ya_address1" />
+          <attribute name="ya_address2" />
+          <attribute name="ya_address3" />
+          <attribute name="ya_multiplepeople" />
+          <attribute name="ya_multiplepeoplehonorifictitle" />
+        </entity>
+      </fetch>
+    </fetchxml>
+    <IntroducedVersion>1.0</IntroducedVersion>
+    <LocalizedNames>
+      <LocalizedName description="アクティブな送付先" languagecode="1041" />
+    </LocalizedNames>
+  </savedquery>
+</savedqueries>

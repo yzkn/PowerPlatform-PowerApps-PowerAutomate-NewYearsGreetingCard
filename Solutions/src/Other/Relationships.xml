@@ -1,0 +1,23 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<EntityRelationships xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <EntityRelationship Name="business_unit_ya_cardmanagement" />
+  <EntityRelationship Name="business_unit_ya_destination" />
+  <EntityRelationship Name="business_unit_ya_sender" />
+  <EntityRelationship Name="lk_ya_cardmanagement_createdby" />
+  <EntityRelationship Name="lk_ya_cardmanagement_modifiedby" />
+  <EntityRelationship Name="lk_ya_destination_createdby" />
+  <EntityRelationship Name="lk_ya_destination_modifiedby" />
+  <EntityRelationship Name="lk_ya_sender_createdby" />
+  <EntityRelationship Name="lk_ya_sender_modifiedby" />
+  <EntityRelationship Name="owner_ya_cardmanagement" />
+  <EntityRelationship Name="owner_ya_destination" />
+  <EntityRelationship Name="owner_ya_sender" />
+  <EntityRelationship Name="team_ya_cardmanagement" />
+  <EntityRelationship Name="team_ya_destination" />
+  <EntityRelationship Name="team_ya_sender" />
+  <EntityRelationship Name="user_ya_cardmanagement" />
+  <EntityRelationship Name="user_ya_destination" />
+  <EntityRelationship Name="user_ya_sender" />
+  <EntityRelationship Name="ya_CardManagement_ya_Destination_ya_Desti" />
+  <EntityRelationship Name="ya_CardManagement_ya_Sender_ya_Sender" />
+</EntityRelationships>
